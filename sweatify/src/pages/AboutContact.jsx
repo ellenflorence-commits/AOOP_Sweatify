@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import useFetch from "../hooks/useFetch";
 import {
   getTeamMembers,
@@ -18,8 +19,18 @@ const FALLBACK_SUBJECTS = [
 ];
 
 export default function AboutContact() {
+  const { hash } = useLocation();
   const teamResult = useFetch(getTeamMembers, []);
   const subjectsResult = useFetch(getContactSubjects, []);
+
+  useEffect(() => {
+    if (hash === "#contact") {
+      const el = document.getElementById("contact");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  }, [hash]);
 
   const team = toList(teamResult.data).map(mapTeamMember);
   const apiSubjects = toList(subjectsResult.data).map(mapContactSubject);
@@ -50,7 +61,7 @@ export default function AboutContact() {
     setSubmitting(true);
     try {
       await sendContactMessage({
-        name: form.name.trim(),
+        fullName: form.name.trim(),
         email: form.email.trim(),
         subject: selectedSubject,
         message: form.message.trim(),

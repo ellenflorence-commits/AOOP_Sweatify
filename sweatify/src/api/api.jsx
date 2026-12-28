@@ -1,4 +1,3 @@
-
 import { TOKEN_KEY } from "../context/AuthContext";
 
 const BASE_URL = "/api";
@@ -48,8 +47,23 @@ async function request(path, { method = "GET", body } = {}) {
   // fetch does NOT throw on 400/401/404/500, so we check it ourselves.
   // The backend sends errors like { "message": "..." }.
   if (!response.ok) {
+    let fallbackMessage = "Something went wrong. Please try again.";
+    if (path === "/auth/login" && response.status === 401) {
+      fallbackMessage = "Your email or password is wrong.";
+    } else if (response.status === 400) {
+      fallbackMessage = "Please check your input and try again.";
+    } else if (response.status === 401) {
+      fallbackMessage = "Your session has expired. Please log in again.";
+    } else if (response.status === 403) {
+      fallbackMessage = "You do not have permission to do that.";
+    } else if (response.status === 404) {
+      fallbackMessage = "The requested data was not found.";
+    } else if (response.status >= 500) {
+      fallbackMessage = "Server error. Please try again later.";
+    }
+
     throw new ApiError(
-      (data && data.message) || `Request failed (status ${response.status})`,
+      (data && data.message) || fallbackMessage,
       response.status,
     );
   }
@@ -160,9 +174,19 @@ export const updateMe = ({ name, email, phone }) => {
   if (!email || !email.trim()) {
     throw new ApiError("Email is required to update your profile.", 400);
   }
+  const parts = String(name || "").trim().split(/\s+/);
+  const firstName = parts[0] || "";
+  const lastName = parts.slice(1).join(" ") || "";
+
   return request("/users/me", {
     method: "PUT",
-    body: { name, email: email.trim(), phone },
+    body: {
+      name: String(name || "").trim(),
+      firstName,
+      lastName,
+      email: email.trim(),
+      phone,
+    },
   });
 };
 
@@ -206,7 +230,7 @@ export const cancelBooking = (id) =>
     body: { status: "CANCELLED" },
   });
 
-  // ---------- Step 7: Admin - Manage Courts ----------
+// ---------- Step 7: Admin - Manage Courts ----------
 
 export const createCourt = (payload) =>
   request("/courts", {
@@ -225,7 +249,7 @@ export const deleteCourt = (id) =>
     method: "DELETE",
   });
 
-  // ---------- Phase 2A & 2B: Communities & Admin Communities ----------
+// ---------- Phase 2A & 2B: Communities & Admin Communities ----------
 
 export const getCommunities = (sport) =>
   request(
@@ -278,8 +302,7 @@ export const sendContactMessage = (payload) =>
     body: payload,
   });
 
-
-  // ---------- Phase 2D & 2E: Account Extras, Advanced Profile & Admin Overview ----------
+// ---------- Phase 2D & 2E: Account Extras, Advanced Profile & Admin Overview ----------
 
 export const changeMyPassword = ({ currentPassword, newPassword }) =>
   request("/users/me/password", {
@@ -335,7 +358,6 @@ export function mapCourt(c) {
 function shortTime(t) {
   return t ? String(t).slice(0, 5) : "";
 }
-
 
 // Convert HH:mm into minutes since midnight.
 function timeToMinutes(value) {
@@ -431,7 +453,6 @@ export function mapSlots(data, durationHours = 1) {
 
   return slots;
 }
-
 
 export function mapQuote(q) {
   if (!q) return null;
@@ -555,7 +576,6 @@ export function mapCommunity(c) {
   };
 }
 
-
 export function mapCommunityEvent(ev) {
   if (!ev) return null;
 
@@ -602,7 +622,6 @@ export function mapCommunityEvent(ev) {
     location: ev.locationText || ev.location || ev.venue || "",
   };
 }
-
 
 export function mapCommunityMember(m) {
   if (!m) return null;
