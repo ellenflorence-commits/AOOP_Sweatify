@@ -186,7 +186,7 @@ export default function Communities() {
             <article key={c.id} className="comm-card">
               <div>
                 <div className="comm-card-top">
-                  <span className="sport-pill">{c.sport || "Multi-sport"}</span>
+                  {c.sport && <span className="sport-pill">{c.sport}</span>}
                   {c.isMember && (
                     <span className="mini-badge is-successful">Joined</span>
                   )}
@@ -244,9 +244,11 @@ export default function Communities() {
               </>
             ) : (
               <>
-                <span className="sport-pill" style={{ marginBottom: 12 }}>
-                  {activeCommunity.sport}
-                </span>
+                {activeCommunity.sport && (
+                  <span className="sport-pill" style={{ marginBottom: 12 }}>
+                    {activeCommunity.sport}
+                  </span>
+                )}
                 <h2 className="admin-modal-title">{activeCommunity.name}</h2>
                 <p className="admin-modal-desc">
                   {activeCommunity.description ||
