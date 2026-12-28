@@ -233,6 +233,7 @@ export default function Booking() {
         <TimeSlotPicker
           slots={slots}
           selected={selectedSlot}
+          selectedDate={date}
           onSelect={changeSlot}
           loading={availabilityResult.loading}
           error={availabilityResult.error}
