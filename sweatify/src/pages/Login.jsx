@@ -55,7 +55,11 @@ export default function Login() {
       login(auth.accessToken, auth.user);
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setSubmitError(err.message);
+      if (err.status === 401 || err.message?.includes("401")) {
+        setSubmitError("Your email or password is wrong.");
+      } else {
+        setSubmitError(err.message || "Something went wrong. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -65,7 +69,7 @@ export default function Login() {
     <AuthShell
       variant="login"
       title="Welcome Back 👋"
-      text="Log in to book courts, shop and join the community."
+      text="Log in to book courts and join the community."
     >
       {submitError && (
         <p className="alert-error" role="alert">
