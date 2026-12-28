@@ -5,7 +5,6 @@ import {
   getTeamMembers,
   getContactSubjects,
   sendContactMessage,
-  mapTeamMember,
   mapContactSubject,
   toList,
 } from "../api/api";
@@ -16,6 +15,33 @@ const FALLBACK_SUBJECTS = [
   { value: "Court Booking Support", label: "Court Booking Support" },
   { value: "Venue Partnership", label: "Venue Partnership" },
   { value: "Community & Events", label: "Community & Events" },
+];
+
+const FALLBACK_TEAM = [
+  {
+    id: "team-1",
+    name: "Bernando",
+    role: "Project Manager & Backend Developer",
+    bio: "Oversees overall project progress while building the backend architecture and managing cloud integration.",
+  },
+  {
+    id: "team-2",
+    name: "Ellen",
+    role: "Full-Stack Developer",
+    bio: "Handles frontend development, UI/UX refinements, and end-to-end debugging and problem solving.",
+  },
+  {
+    id: "team-3",
+    name: "Kaylee",
+    role: "UI/UX & Frontend Developer",
+    bio: "Designs the user interface and experience, ensuring a clean and responsive frontend across pages.",
+  },
+  {
+    id: "team-4",
+    name: "Laswalonna",
+    role: "Backend Developer",
+    bio: "Develops core backend services and focuses on issue detection and system reliability.",
+  },
 ];
 
 export default function AboutContact() {
@@ -32,7 +58,7 @@ export default function AboutContact() {
     }
   }, [hash]);
 
-  const team = toList(teamResult.data).map(mapTeamMember);
+  const team = FALLBACK_TEAM;
   const apiSubjects = toList(subjectsResult.data).map(mapContactSubject);
   const subjects = apiSubjects.length > 0 ? apiSubjects : FALLBACK_SUBJECTS;
 
@@ -109,38 +135,15 @@ export default function AboutContact() {
         <div className="state-box" style={{ marginBottom: 48 }}>
           Loading team members...
         </div>
-      ) : teamResult.error ? (
-        <div className="state-box is-error" style={{ marginBottom: 48 }}>
-          <p>Could not load team members: {teamResult.error}</p>
-        </div>
-      ) : team.length === 0 ? (
-        <div className="state-box" style={{ marginBottom: 48 }}>
-          <p>Sweatify Engineering & Product Team — AOOP Final Project.</p>
-        </div>
       ) : (
         <div className="team-grid">
-          {team.map((member) => {
-            const initials = member.name
-              .split(" ")
-              .map((w) => w[0])
-              .join("")
-              .slice(0, 2)
-              .toUpperCase();
-            return (
-              <article key={member.id} className="team-card">
-                <div className="team-avatar">
-                  {member.avatar ? (
-                    <img src={member.avatar} alt={member.name} />
-                  ) : (
-                    initials
-                  )}
-                </div>
-                <h3>{member.name}</h3>
-                <div className="team-role">{member.role}</div>
-                {member.bio && <p className="team-bio">{member.bio}</p>}
-              </article>
-            );
-          })}
+          {team.map((member) => (
+            <article key={member.id} className="team-card">
+              <h3>{member.name}</h3>
+              <div className="team-role">{member.role}</div>
+              {member.bio && <p className="team-bio">{member.bio}</p>}
+            </article>
+          ))}
         </div>
       )}
 
