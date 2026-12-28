@@ -28,8 +28,7 @@ export default function Footer() {
 
         <div className="footer-col">
           <h4>Support</h4>
-          <Link to="/about">About Us</Link>
-          <Link to="/about#contact">Contact</Link>
+          <Link to="/about">About &amp; Contact</Link>
         </div>
 
         <div className="footer-col">

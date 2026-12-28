@@ -3,14 +3,11 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Navbar.css";
 
-const CART_COUNT = 3;
-
 const NAV_LINKS = [
   { label: "Home", to: "/", end: true },
   { label: "Book Court", to: "/courts" },
   { label: "Community", to: "/communities" },
-  { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
+  { label: "About & Contact", to: "/about" },
 ];
 
 export default function Navbar() {
@@ -49,10 +46,6 @@ export default function Navbar() {
       </div>
 
       <div className="nav-actions">
-        {/* <span className="cart-icon" title="Cart">
-          🛒<span className="cart-badge">{CART_COUNT}</span>
-        </span> */}
-
         {isLoggedIn ? (
           <>
             {isAdmin && (
