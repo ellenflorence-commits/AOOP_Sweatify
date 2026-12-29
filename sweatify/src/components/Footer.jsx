@@ -10,7 +10,7 @@ export default function Footer() {
             Sweat<span>ify</span>
           </div>
           <div className="footer-desc">
-            Platform olahraga #1 Indonesia. Booking court dan cari teman main di komunitas — all in one.
+            Indonesia&apos;s #1 sports platform. Book courts and find playing partners in local communities — all in one.
           </div>
           <div className="footer-socials">
             <span className="social-pill">📸</span>
@@ -33,8 +33,8 @@ export default function Footer() {
 
         <div className="footer-col">
           <h4>Legal</h4>
-          <span>Syarat &amp; Ketentuan</span>
-          <span>Kebijakan Privasi</span>
+          <span>Terms &amp; Conditions</span>
+          <span>Privacy Policy</span>
           <span>Cookie Policy</span>
           <span>Refund Policy</span>
         </div>

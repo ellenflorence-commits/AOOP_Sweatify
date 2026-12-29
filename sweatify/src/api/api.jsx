@@ -115,9 +115,14 @@ export async function registerRequest({
 
 export const getSports = () => request("/sports");
 
-// GET /api/courts?sport=Badminton   (no sport = all courts)
-export const getCourts = (sport) =>
-  request(sport ? `/courts?sport=${encodeURIComponent(sport)}` : "/courts");
+// GET /api/courts?sport=Badminton&city=Jakarta
+export const getCourts = (sport, city) => {
+  const params = new URLSearchParams();
+  if (sport) params.set("sport", sport);
+  if (city) params.set("city", city);
+  const qs = params.toString();
+  return request(qs ? `/courts?${qs}` : "/courts");
+};
 
 // GET /api/courts/search?name=gor
 export const searchCourts = (name) =>
@@ -137,7 +142,6 @@ export const getQuote = (courtId, durationHours) =>
 
 export const getPaymentMethods = () => request("/payment-methods");
 
-// TODO: confirm the body fields of POST /api/bookings with your backend teammate
 export const createBooking = ({
   courtId,
   userId,
@@ -156,7 +160,6 @@ export const createBooking = ({
     },
   });
 
-// TODO: confirm the body fields of POST /api/payments with your backend teammate
 export const createPayment = ({ bookingId, method }) =>
   request("/payments", { method: "POST", body: { bookingId, method } });
 
@@ -336,13 +339,24 @@ export function mapSport(s) {
 }
 
 export function mapCourt(c) {
+  const venueObj = c.venue && typeof c.venue === "object" ? c.venue : null;
+  const city = c.city || venueObj?.city || "";
+  const address = c.address || venueObj?.address || "";
+  const venueName = c.venueName || venueObj?.name || "";
+
   return {
     id: c.id,
+    venueId: c.venueId || venueObj?.id || null,
     name: c.name,
-    sport: c.sport && typeof c.sport === "object"
-      ? c.sport.name
-      : c.sport,
-    location: c.location || c.address || c.city || "",
+    sport:
+      c.sport && typeof c.sport === "object" ? c.sport.name : c.sport,
+    venueName,
+    city,
+    address,
+    location:
+      c.location ||
+      [venueName, address, city].filter(Boolean).join(" · ") ||
+      "",
     pricePerHour:
       c.hourlyRate ??
       c.pricePerHour ??
