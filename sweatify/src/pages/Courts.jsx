@@ -14,16 +14,49 @@ import SportFilter from "../components/SportFilter";
 import CourtCard from "../components/CourtCard";
 import "./Courts.css";
 
+const JABODETABEK_CITIES = [
+  "Jakarta",
+  "Bogor",
+  "Depok",
+  "Tangerang",
+  "Bekasi",
+];
+
+// Deteksi kota dari field city/location/nama lapangan (fallback kalau API belum kirim field city)
+function inferCity(court) {
+  if (court.city) return court.city;
+  const text = `${court.location || ""} ${court.name || ""} ${court.venueName || ""}`.toLowerCase();
+  if (text.includes("bogor") || text.includes("pajajaran")) return "Bogor";
+  if (text.includes("depok") || text.includes("margonda")) return "Depok";
+  if (
+    text.includes("tangerang") ||
+    text.includes("bsd") ||
+    text.includes("bintaro") ||
+    text.includes("serpong")
+  ) {
+    return "Tangerang";
+  }
+  if (text.includes("bekasi") || text.includes("summarecon")) return "Bekasi";
+  if (
+    text.includes("jakarta") ||
+    text.includes("senayan") ||
+    text.includes("gbk") ||
+    text.includes("kemang") ||
+    text.includes("cilandak")
+  ) {
+    return "Jakarta";
+  }
+  return "Other Areas";
+}
+
 export default function Courts() {
-  // The chosen sport and the search text live in the URL:
-  //   /courts?sport=Badminton&q=gor
-  // That is why the sport cards on the Home page can link straight to a filtered list.
   const [params, setParams] = useSearchParams();
   const sport = params.get("sport") || "";
+  const city = params.get("city") || "";
   const query = params.get("q") || "";
   const [searchText, setSearchText] = useState(query);
 
-  // 1. The sport chips. If the API fails or is empty, use the fixed list from data/sports.js
+  // 1. Sport chips
   const sportsResult = useFetch(getSports, []);
   const sportOptions = useMemo(() => {
     const fromApi = toList(sportsResult.data).map(mapSport);
@@ -31,21 +64,53 @@ export default function Courts() {
     return fallbackSports.map((s) => ({ value: s.name, label: s.name }));
   }, [sportsResult.data]);
 
-  // 2. The courts. A search uses /courts/search, otherwise /courts?sport=
+  // 2. Fetch courts
   const courtsResult = useFetch(
-    () => (query ? searchCourts(query) : getCourts(sport)),
-    [sport, query],
+    () => (query ? searchCourts(query) : getCourts(sport, city)),
+    [sport, city, query],
   );
-  const courts = useMemo(() => {
-    let list = toList(courtsResult.data).map(mapCourt);
-    // The search route only knows names, so we apply the sport chip ourselves.
+
+  // Filter berdasarkan sport & city
+  const filteredCourts = useMemo(() => {
+    let list = toList(courtsResult.data)
+      .map(mapCourt)
+      .map((court) => ({
+        ...court,
+        city: inferCity(court),
+      }));
+
     if (query && sport) {
       list = list.filter(
         (court) => String(court.sport).toLowerCase() === sport.toLowerCase(),
       );
     }
+
+    if (city) {
+      const target = city.toLowerCase();
+      list = list.filter(
+        (court) => String(court.city).toLowerCase() === target,
+      );
+    }
+
     return list;
-  }, [courtsResult.data, query, sport]);
+  }, [courtsResult.data, query, sport, city]);
+
+  // Kelompokkan lapangan berdasarkan kota (urut sesuai Jabodetabek)
+  const groupedCourts = useMemo(() => {
+    const groups = new Map();
+    for (const court of filteredCourts) {
+      const key = court.city || "Other Areas";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(court);
+    }
+
+    const order = [...JABODETABEK_CITIES, "Other Areas"];
+    return Array.from(groups.entries()).sort((a, b) => {
+      const ia = order.indexOf(a[0]);
+      const ib = order.indexOf(b[0]);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+  }, [filteredCourts]);
 
   function updateParam(key, value) {
     const next = new URLSearchParams(params);
@@ -64,6 +129,8 @@ export default function Courts() {
     setParams(new URLSearchParams());
   }
 
+  const hasActiveFilter = Boolean(sport || city || query);
+
   return (
     <main className="page-section courts-page">
       <p className="section-label">Book Court</p>
@@ -77,12 +144,41 @@ export default function Courts() {
           onSelect={(value) => updateParam("sport", value)}
         />
 
+        <p className="booking-header-label city-filter-label">
+          📍 Choose a city (Jabodetabek)
+        </p>
+        <div
+          className="city-filter"
+          role="group"
+          aria-label="Filter by city"
+        >
+          <button
+            type="button"
+            className={`city-chip ${city === "" ? "active" : ""}`}
+            aria-pressed={city === ""}
+            onClick={() => updateParam("city", "")}
+          >
+            All Cities
+          </button>
+          {JABODETABEK_CITIES.map((cityName) => (
+            <button
+              key={cityName}
+              type="button"
+              className={`city-chip ${city === cityName ? "active" : ""}`}
+              aria-pressed={city === cityName}
+              onClick={() => updateParam("city", cityName)}
+            >
+              {cityName}
+            </button>
+          ))}
+        </div>
+
         <form className="court-search" onSubmit={handleSearch} role="search">
           <input
             type="search"
             className="form-input"
-            placeholder="Search court by name"
-            aria-label="Search court by name"
+            placeholder="Search court by name or venue"
+            aria-label="Search court by name or venue"
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
           />
@@ -107,13 +203,15 @@ export default function Courts() {
         </div>
       )}
 
-      {!courtsResult.loading && !courtsResult.error && courts.length === 0 && (
+      {!courtsResult.loading && !courtsResult.error && filteredCourts.length === 0 && (
         <div className="state-box">
           <p>
-            No courts found{sport ? ` for ${sport}` : ""}
+            No courts found
+            {sport ? ` for ${sport}` : ""}
+            {city ? ` in ${city}` : ""}
             {query ? ` matching "${query}"` : ""}.
           </p>
-          {(sport || query) && (
+          {hasActiveFilter && (
             <button
               type="button"
               className="btn btn-ghost"
@@ -125,15 +223,26 @@ export default function Courts() {
         </div>
       )}
 
-      {!courtsResult.loading && !courtsResult.error && courts.length > 0 && (
-        <div className="courts-grid">
-          {courts.map((court) => (
-            <CourtCard key={court.id} court={court} />
+      {!courtsResult.loading && !courtsResult.error && groupedCourts.length > 0 && (
+        <div className="courts-groups">
+          {groupedCourts.map(([groupCity, list]) => (
+            <section key={groupCity} className="city-group">
+              <div className="city-group-header">
+                <h3 className="city-group-title">📍 {groupCity}</h3>
+                <span className="city-group-count">
+                  {list.length} {list.length === 1 ? "court" : "courts"}
+                </span>
+              </div>
+              <div className="courts-grid">
+                {list.map((court) => (
+                  <CourtCard key={court.id} court={court} />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       )}
 
-      {/* The booking popup (route /courts/:id/book) opens on top of this list */}
       <Outlet />
     </main>
   );

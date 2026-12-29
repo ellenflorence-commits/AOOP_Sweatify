@@ -63,6 +63,76 @@
   gap: 20px;
 }
 
+/* City (Jabodetabek) filter chips */
+.city-filter-label {
+  margin-top: 18px;
+}
+
+.city-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.city-chip {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d4d4d8;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.city-chip:hover {
+  border-color: rgba(204, 255, 0, 0.5);
+  color: #ffffff;
+  background: rgba(204, 255, 0, 0.08);
+}
+
+.city-chip.active {
+  background: #d4ff2b;
+  color: #0b0b0f;
+  border-color: #d4ff2b;
+  font-weight: 700;
+}
+
+/* Grouped courts by city */
+.courts-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  margin-top: 8px;
+}
+
+.city-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.city-group-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.city-group-count {
+  font-size: 0.85rem;
+  color: #a1a1aa;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
 @media (max-width: 600px) {
   .booking-header {
     padding: 24px 18px;
