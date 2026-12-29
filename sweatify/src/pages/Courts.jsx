@@ -27,7 +27,14 @@ function inferCity(court) {
   if (court.city) return court.city;
   const text = `${court.location || ""} ${court.name || ""} ${court.venueName || ""}`.toLowerCase();
   if (text.includes("bogor") || text.includes("pajajaran")) return "Bogor";
-  if (text.includes("depok") || text.includes("margonda")) return "Depok";
+  if (
+    text.includes("depok") ||
+    text.includes("margonda") ||
+    text.includes("andara") ||
+    text.includes("dos padel")
+  ) {
+    return "Depok";
+  }
   if (
     text.includes("tangerang") ||
     text.includes("bsd") ||

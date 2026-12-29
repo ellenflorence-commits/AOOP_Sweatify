@@ -1,9 +1,16 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import sports from "../data/sports";
 import { placeholderStats, features } from "../data/siteInfo";
 import "./Home.css";
 
 export default function Home() {
+  const { user } = useAuth();
+  const displayName =
+    user?.firstName ||
+    (user?.name ? user.name.trim().split(/\s+/)[0] : "") ||
+    "";
+
   return (
     <main className="home">
       {/* 1. HERO */}
@@ -12,6 +19,13 @@ export default function Home() {
           <div className="hero-badge">
             <span>🔥 #1 Sports Platform Indonesia</span>
           </div>
+
+          {user && (
+            <p className="hero-greeting">
+              Hi, <span>{displayName || "Player"}</span>! 👋 Ready to play?
+            </p>
+          )}
+
           <h1>
             Find Your <span className="accent">Court,</span>
             <br />
