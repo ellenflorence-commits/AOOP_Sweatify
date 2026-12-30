@@ -42,10 +42,10 @@ export default function Footer() {
 
       <div className="footer-bottom">
         <div className="footer-copy">© 2026 Sweatify. All rights reserved.</div>
-        <div className="footer-badges">
+        {/* <div className="footer-badges">
           <div className="footer-badge">📲 App Store</div>
           <div className="footer-badge">🤖 Google Play</div>
-        </div>
+        </div> */}
       </div>
     </footer>
   );
