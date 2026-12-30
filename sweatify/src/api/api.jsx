@@ -1,6 +1,6 @@
 import { TOKEN_KEY } from "../context/AuthContext";
 
-const BASE_URL = "/api";
+const BASE_URL = process.env.REACT_APP_API_URL || "/api";
 
 export class ApiError extends Error {
   constructor(message, status) {
